@@ -1,0 +1,123 @@
+# Roadmap & Progress
+
+Agents: tick items when finished and add a short dated note.
+
+**How we build (from 2026-12-14):** module by module (**vertical slices**). Each slice is built through
+every layer in this order, then plugged in before the next slice starts:
+**Backend** (Payload collection + access rules + hooks) → **Admin** (generated screens + custom buttons/views)
+→ **Mobile** (member pages, phone first) → **Tests** (unit + manual on phone and desktop).
+Shared components are built when a slice first needs them. Scope = `docs/PROJECT_BRIEF.md` (unchanged).
+Stack = Payload 3 inside Next.js (see `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` 2026-12-14).
+
+## Phase 0 — Foundation (rebuilding from scratch, 2026-12-15)
+> 2026-12-15: restarted in a new folder from Payload's blank template; the earlier Phase 0 code (`../vicky-portal-not-use`) is not reused. Items below are redone step by step.
+- [x] Next.js scaffold — 2026-12-15: `create-payload-app -t blank`, PostgreSQL (Next.js 16.4.6, Payload 3.96.0); ESLint config switched to flat imports (template's FlatCompat crashed on Next 16); `typecheck` script added; Node 24 pinned (`.nvmrc`, `engines`)
+- [ ] shadcn init
+- [ ] Vitest set up; `test` script runs unit tests (`src/**/*.test.ts`)
+- [ ] shadcn base components, Inter font, placeholder "VD" logo, colours from `docs/DESIGN.md`
+- [ ] Member shell (mobile, bottom nav: Home, Courses, Shop, Referrals, Account) with placeholder pages, matching `docs/design/mockups/`
+- [ ] Light / dark / system theme + switchable accent (indigo, emerald, gold, burgundy) in Account → Appearance (+ tests)
+
+## Phase 1 — Core, built as slices (Master Prompt scope)
+
+### Slice 1 — Payload setup + login & roles
+Backend
+- [x] `docker compose up -d` works (Postgres only for now); `.env` has `DATABASE_URL`, `PAYLOAD_SECRET` — 2026-12-14: `docker-compose.yml` (project `vicky-portal`, `postgres:17`, volume `postgres-data`, healthcheck, port 5432); `.env` (random `PAYLOAD_SECRET`) + `.env.example`; `.gitignore` ignores `.env*` except the example. Verified: container healthy, `psql $DATABASE_URL` connects to `vicky_portal`
+- [x] ~~Install Payload into the existing app~~ — 2026-12-15: not needed, the Payload template ships Next.js + `payload`, `@payloadcms/next`, `@payloadcms/db-postgres`, `@payloadcms/richtext-lexical`, `sharp`, `graphql`, `withPayload`.  `typecheck`, `lint` pass; `npm run dev` + `/admin` checked in the next step
+- [ ] Route groups: move the current root layout + public/member pages into `src/app/(frontend)`; add `src/app/(payload)` from Payload's template (admin + api routes, layout, importMap); app still builds
+- [ ] `src/payload.config.ts` + `users` collection: `auth: true`, fields full name, phone, company, industry, avatar, `role` (member/admin/finance, default member); `access.admin` = admin or finance only
+- [ ] `src/server/payload.ts` (`getPayloadClient`) and `src/server/guards.ts`: `getCurrentUser`, `requireUser`, `requireRole`, `requireActiveMember` (stub: no memberships yet → only checks login + role member)
+- [ ] Seed script (`npm run seed`): Sample Admin, Sample Finance, Sample Member (labelled Sample)
+Admin
+- [ ] Remove the Phase 0 placeholder admin shell (`src/app/admin`, admin-nav); `/admin` is now Payload
+- [ ] Payload admin themed: indigo accent, "VD" logo, title "Vicky Deng Portal"; finance-only collections hidden from admin later via `admin.hidden`
+Mobile
+- [ ] `/login` (shadcn, phone + desktop): posts to Payload login; members → `/home`, admin/finance → `/admin`; error states
+- [ ] Log out + avatar menu in the member shell
+Tests
+- [ ] Unit tests for guards (role checks); manual: each sample user on phone + desktop; member typing `/admin` is refused
+- [ ] Done when: all three sample users log in, land in the right place, and cannot reach another role's pages
+
+### Slice 2 — Apply → approve → pay → active
+Backend
+- [ ] `settings` global + seed (368 / 1668 S$, GST 9, storage 10 GB, QR image, invoice details, crypto off); `src/lib/money.ts` + `src/lib/gst.ts` + unit tests
+- [ ] Collections `applications`, `memberships`, `invoices` with access rules; status machines in `src/lib` (+ tests)
+- [ ] `services/applications.approve()` and `services/payments.confirm()` — one transaction (same `req`) as in ARCHITECTURE
+- [ ] Email adapter (`@payloadcms/email-nodemailer` → Mailpit); add Mailpit to docker compose
+Admin
+- [ ] Applications list (generated) + custom **Approve / Reject** buttons
+- [ ] Invoices / memberships + custom **Confirm payment** button (finance only); invoice PDF
+Mobile
+- [ ] Public tiers page + apply form (creates user + application)
+- [ ] `/account/status` outside the gate: pending → approved (QR or request invoice, upload proof) → active
+Tests
+- [ ] Services unit tests; acceptance "Apply → approve → pay → log in works"
+
+### Slice 3 — Access gate + Home + membership card + renewal
+- [ ] Backend: real `requireActiveMember` (pending/unpaid/expired cannot open member pages or call member actions); expired → `/account/status`
+- [ ] Admin: dashboard custom view (counts); members list (tier, expiry, suspend); news collection
+- [ ] Mobile: Home dashboard (tier, expiry, renewal reminder, points, upcoming, news), digital membership card, renewal (QR / invoice)
+- [ ] Finance marks renewal paid → expiry extends
+- [ ] Cron: `/api/cron/expire-memberships` (renewal reminder emails come in Phase 4)
+
+### Slice 4 — Courses & events
+- [ ] Backend: `courses`, `events`, `course_registrations`, `event_registrations`; storage adapter `@payloadcms/storage-s3` → RustFS (add to docker compose); `media` (public) + `files` (private) upload collections
+- [ ] Admin: create courses/events (generated), upload materials, registrations, mark attendance
+- [ ] Mobile: catalogue (included / VIP / paid), detail, register, my registrations, materials download
+
+### Slice 5 — Referrals + member directory
+- [ ] Backend: `referrals` (+ status machine); directory = members readable by active members only
+- [ ] Admin: all referrals, update status, closed value, CSV export
+- [ ] Mobile: directory (search), give referral, given/received lists, status updates, closed value
+
+### Slice 6 — Shop, orders, gifts, enquiries
+- [ ] Backend: `products`, `orders` (items array, GST per item), gift exchange, enquiries
+- [ ] Admin: products, orders & payments (confirm), invoices, gift moderation, enquiries
+- [ ] Mobile: products/services with GST, cart, checkout (QR / invoice), orders + invoice download, gift exchange, high-value Enquire
+
+### Slice 7 — Loyalty points
+- [ ] Backend: `loyalty_points` ledger; hooks credit points (order paid, course completed, event attended, referral won)
+- [ ] Admin: earn rules (settings), adjustments, member history
+- [ ] Mobile: points wallet + history
+
+### Slice 8 — Content library + live video
+- [ ] Backend: `content_items` (visibility, view-only), `live_sessions`; 10 GB quota check in upload hook
+- [ ] Admin: content management, live session manager
+- [ ] Mobile: library upload/download with usage vs 10 GB; live sessions & replays
+
+### Slice 9 — Reports & settings
+- [ ] Admin: revenue and P&L report (custom view), CSV export; settings global complete (prices, GST, QR, invoice details, storage limit, crypto placeholder off)
+
+## Phase 2 — Referral reporting
+- [ ] Admin referral report (totals, closed-won by member/month, CSV)
+- [ ] Member dashboard "business I gave / received"
+
+## Phase 3 — Points redemption
+- [ ] Redeem at checkout & renewal; shown on order/invoice; history entry
+
+## Phase 4 — Email notifications
+- [ ] Application received / approved / payment confirmed / renewal 30d & 7d / referral status
+
+## Phase 5 — Annual report
+- [ ] Revenue, expenses, P&L, membership growth, referred business per year; PDF export
+
+## Phase 6 — Production
+- [ ] PWA: manifest, icons, add-to-home-screen
+- [ ] Neon (Singapore), R2 bucket, Resend domain (SMTP), Vercel project + env vars + cron
+- [ ] `payload migrate` on prod, create first admin, smoke test on phone
+
+## Later (not in contract scope)
+- Native mobile app (React Native / Expo) — deferred until after v1; would reuse Payload's API; needs Vicky's approval (see DECISIONS)
+- Per-user saved accent/theme; admin-set default accent in settings
+
+## Acceptance checklist (brief §13)
+- [ ] Apply → approve → pay → log in works
+- [ ] Pending/unpaid cannot open member pages or call member actions
+- [ ] Course + event registration, material download, shown on dashboard
+- [ ] Referral submitted, updated by receiver, closed value in report
+- [ ] Product purchase with itemised 9% GST + invoice download
+- [ ] Gift listed/claimed/completed; high-value shows Enquire
+- [ ] Upload with usage vs 10 GB; only permitted downloads
+- [ ] Points appear immediately with correct history
+- [ ] Renewal invoice paid → expiry extends
+- [ ] P&L report exports CSV/PDF

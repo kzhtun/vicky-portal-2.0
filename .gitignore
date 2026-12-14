@@ -1,0 +1,28 @@
+# env files (keep the example)
+.env*
+!.env.example
+
+# deps / build
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.log
+
+# from Payload template
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+/coverage
+/media
+*.pem
+.vercel
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
