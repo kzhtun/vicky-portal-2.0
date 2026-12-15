@@ -258,4 +258,22 @@
     font-size: 13px;
     color: var(--theme-elevation-500);
   }
+
+  // ---------- S$ money input (src/admin/components/MoneyField.tsx) ----------
+  .money-field .field-type__wrap {
+    position: relative;
+  }
+  .money-field__prefix {
+    position: absolute;
+    left: calc(var(--base) * 0.75);
+    top: 0;
+    height: var(--field-height, 40px);
+    display: flex;
+    align-items: center;
+    color: var(--theme-elevation-500);
+    pointer-events: none;
+  }
+  .money-field input {
+    padding-left: calc(var(--base) * 2) !important;
+  }
 }

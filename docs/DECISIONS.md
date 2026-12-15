@@ -13,6 +13,7 @@
 | 8 | Brand colours, logo, font | Indigo accent + grey surfaces + Inter until provided |
 | 9 | Membership fees GST-inclusive or exclusive? | Treat as GST-inclusive until confirmed; **needed before Slice 2** |
 | 10 | "Points credited immediately" | Credited when Finance confirms payment (manual payments make checkout-time impossible) |
+| 11 | Is the company GST-registered? (only registered businesses may charge GST) | **Assume yes, 9%** for now (Kevin, 2026-12-15); if not, set GST rate 0 in Settings — handle properly later |
 
 ## Open — team
 | # | Item | Current assumption |
@@ -92,4 +93,16 @@
 | 2026-12-15 | Member shell: floating bottom tab bar (reference 01) in the order of mockup 03 (Home · Courses · Shop · Referrals · Account); avatar menu lives in each page's `PageHeader`, not a fixed top bar; tabs for later slices show a "Coming soon" card | Matches mockups + references; no empty top bar |
 | 2026-12-15 | Every `(member)` page calls `requireActiveMember()` itself, as well as the `(member)` layout | Next.js does not re-render a shared layout on client-side navigation, so a layout-only check is not enough |
 | 2026-12-15 | `next.config` `devIndicators: false` | The dev "N" button covered the Account tab; runtime errors still open the dev overlay |
+| 2026-12-15 | Settings access: membership fees, GST rate and "fees include GST" readable by anyone (public tiers page); payment, invoice and storage fields readable only when logged in (field `access.read`); only admin may update — finance read-only | Visitors need prices; bank/QR details are only for people paying; one person owns prices |
+| 2026-12-15 | Money fields stored as integer cents and typed in S$ in the admin through a custom input (`src/fields/money.ts` + `src/admin/components/MoneyField.tsx`); invalid text is kept so validation shows an error instead of saving the old value | Staff never type cents; no floating-point money |
+| 2026-12-15 | GST maths in integers (basis points, BigInt), rounded half-up to the cent; GST-inclusive: GST = amount × rate / (100 + rate), subtotal = total − GST. S$368 → GST S$30.39, S$1,668 → GST S$137.72 | Subtotal + GST always equals total; no float rounding errors |
+| 2026-12-15 | Open items 6 and 9 handled as settings until Vicky answers: Company fee left empty (applying for Company must wait until it is set — enforced in the apply step); `feesIncludeGst` on by default | Not blocked; no made-up price shown as real |
+| 2026-12-15 | Membership flow statuses: application pending → approved / rejected; membership approved (= awaiting payment) → active → expired, active ⇄ suspended; invoice unpaid → paid / void. Brief's membership `pending` is not used — the application holds the pending state | One place per state; machines in `src/lib/status.ts`, unit-tested |
+| 2026-12-15 | Approving creates the membership (status approved) **and** an unpaid invoice straight away; QR and invoice payments both settle that same invoice, and Finance records the method + reference when confirming | One record per payment whichever way the member pays; the member's status page can always show the amount and GST |
+| 2026-12-15 | Statuses, amounts, invoice numbers and audit fields are written only by services: `runWorkflow()` sets `req.context.workflow`, which field/collection access and the `guardStatus` hook check. Admin may only suspend / reactivate a membership, change tier, fee and dates by hand | Stops "mark as paid" without the side effects (membership, expiry); hand edits through the admin or REST API are refused |
+| 2026-12-15 | Approve / reject = admin only; Confirm payment = finance only (as AGENTS.md). Services also check the role themselves and run with `overrideAccess: false` as that user | Separation of duties; clear error messages |
+| 2026-12-15 | Membership period: one year from the payment date; an early renewal (still active) adds the year to the current expiry; 29 Feb → 28 Feb | Members never lose paid days |
+| 2026-12-15 | Invoice numbers `VD-<year>-<0001>`, next after the highest of that year, unique in the DB; invoices can never be deleted (void instead, later) | Simple, readable, audit-safe |
+| 2026-12-15 | Payment proof upload deferred to Slice 4 (needs the private `files` storage); for now a `paymentReference` text on the invoice | Avoids storing private proofs in the public `media` collection |
+| 2026-12-15 | Seed creates Sample Applicant (pending VIP) and gives Sample Member an active Ordinary membership by calling the real services | Admin has data to try; seed follows the same rules as the app |
 <!-- Agents: append new rows above this line -->

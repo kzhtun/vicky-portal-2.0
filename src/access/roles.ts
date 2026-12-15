@@ -24,3 +24,28 @@ export const adminOrSelf: Access = ({ req: { user } }) => {
 
 /** Field access: admin only. */
 export const adminFieldOnly: FieldAccess = ({ req: { user } }) => isAdmin(user)
+
+/**
+ * Request context flag set by `runWorkflow()` (src/server/services/workflow.ts).
+ * Some records and fields (statuses, amounts, invoice numbers) may only be written by a
+ * service — never by a plain admin edit or the REST API.
+ */
+export const WORKFLOW_CONTEXT = 'workflow'
+
+export const isWorkflow = (req: { context?: Record<string, unknown> }): boolean =>
+  req.context?.[WORKFLOW_CONTEXT] === true
+
+/** Collection access: staff, and only from inside a service. */
+export const staffWorkflowOnly: Access = ({ req }) => isStaff(req.user) && isWorkflow(req)
+
+/** Field access: only from inside a service. */
+export const workflowFieldOnly: FieldAccess = ({ req }) => isWorkflow(req)
+
+/** Collection access: staff see everything; a member sees records where `field` is themselves. */
+export const staffOrOwner =
+  (field: string): Access =>
+  ({ req: { user } }) => {
+    if (!user) return false
+    if (isStaff(user)) return true
+    return { [field]: { equals: user.id } }
+  }

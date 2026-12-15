@@ -68,6 +68,9 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    applications: Application;
+    memberships: Membership;
+    invoices: Invoice;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -77,6 +80,9 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    invoices: InvoicesSelect<false> | InvoicesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -87,8 +93,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    settings: Setting;
+  };
+  globalsSelect: {
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -170,6 +180,82 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications".
+ */
+export interface Application {
+  id: number;
+  applicant: number | User;
+  applicantName?: string | null;
+  tier: 'ordinary' | 'vip' | 'company';
+  referralSource?: string | null;
+  message?: string | null;
+  /**
+   * Changed with the Approve / Reject buttons.
+   */
+  status: 'pending' | 'approved' | 'rejected';
+  reviewedBy?: (number | null) | User;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "memberships".
+ */
+export interface Membership {
+  id: number;
+  member: number | User;
+  memberName?: string | null;
+  tier: 'ordinary' | 'vip' | 'company';
+  /**
+   * "Approved" = waiting for payment. Active comes from Confirm payment; you may suspend or reactivate here.
+   */
+  status: 'approved' | 'active' | 'expired' | 'suspended';
+  /**
+   * Price when approved (renewals use this).
+   */
+  fee: number;
+  startDate?: string | null;
+  expiryDate?: string | null;
+  paymentMethod?: ('qr' | 'invoice') | null;
+  application?: (number | null) | Application;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices".
+ */
+export interface Invoice {
+  id: number;
+  number: string;
+  member: number | User;
+  memberName?: string | null;
+  membership?: (number | null) | Membership;
+  description: string;
+  subtotal: number;
+  gst: number;
+  total: number;
+  gstRate: number;
+  issueDate: string;
+  dueDate: string;
+  /**
+   * Paid only with Confirm payment (Finance).
+   */
+  status: 'unpaid' | 'paid' | 'void';
+  paymentMethod?: ('qr' | 'invoice') | null;
+  /**
+   * PayNow / bank reference from the member or the bank statement.
+   */
+  paymentReference?: string | null;
+  paidAt?: string | null;
+  confirmedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -195,6 +281,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'applications';
+        value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'memberships';
+        value: number | Membership;
+      } | null)
+    | ({
+        relationTo: 'invoices';
+        value: number | Invoice;
       } | null)
     | ({
         relationTo: 'media';
@@ -273,6 +371,64 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications_select".
+ */
+export interface ApplicationsSelect<T extends boolean = true> {
+  applicant?: T;
+  applicantName?: T;
+  tier?: T;
+  referralSource?: T;
+  message?: T;
+  status?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  reviewNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "memberships_select".
+ */
+export interface MembershipsSelect<T extends boolean = true> {
+  member?: T;
+  memberName?: T;
+  tier?: T;
+  status?: T;
+  fee?: T;
+  startDate?: T;
+  expiryDate?: T;
+  paymentMethod?: T;
+  application?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices_select".
+ */
+export interface InvoicesSelect<T extends boolean = true> {
+  number?: T;
+  member?: T;
+  memberName?: T;
+  membership?: T;
+  description?: T;
+  subtotal?: T;
+  gst?: T;
+  total?: T;
+  gstRate?: T;
+  issueDate?: T;
+  dueDate?: T;
+  status?: T;
+  paymentMethod?: T;
+  paymentReference?: T;
+  paidAt?: T;
+  confirmedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -328,6 +484,91 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Membership prices, GST, payment and invoice details. Changes apply to new invoices only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  fees: {
+    ordinary: number;
+    vip: number;
+    /**
+     * To confirm with Vicky. Leave empty until the price is decided.
+     */
+    company?: number | null;
+  };
+  gstRate: number;
+  /**
+   * On: S$368 is the total paid. Off: GST is added on top. (To confirm with Vicky.)
+   */
+  feesIncludeGst?: boolean | null;
+  payment?: {
+    /**
+     * Shown to members when they pay by QR.
+     */
+    qrImage?: (number | null) | Media;
+    /**
+     * E.g. PayNow UEN and what to put in the reference.
+     */
+    qrInstructions?: string | null;
+    /**
+     * Placeholder — not available in this version.
+     */
+    cryptoEnabled?: boolean | null;
+  };
+  invoice: {
+    companyName?: string | null;
+    uen?: string | null;
+    gstRegNo?: string | null;
+    address?: string | null;
+    bankDetails?: string | null;
+    paymentTermsDays: number;
+    footerNote?: string | null;
+  };
+  storageLimitGb: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  fees?:
+    | T
+    | {
+        ordinary?: T;
+        vip?: T;
+        company?: T;
+      };
+  gstRate?: T;
+  feesIncludeGst?: T;
+  payment?:
+    | T
+    | {
+        qrImage?: T;
+        qrInstructions?: T;
+        cryptoEnabled?: T;
+      };
+  invoice?:
+    | T
+    | {
+        companyName?: T;
+        uen?: T;
+        gstRegNo?: T;
+        address?: T;
+        bankDetails?: T;
+        paymentTermsDays?: T;
+        footerNote?: T;
+      };
+  storageLimitGb?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

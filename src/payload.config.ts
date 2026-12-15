@@ -7,6 +7,10 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Applications } from './collections/Applications'
+import { Memberships } from './collections/Memberships'
+import { Invoices } from './collections/Invoices'
+import { Settings } from './globals/Settings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -33,7 +37,8 @@ export default buildConfig({
     },
   },
   graphQL: { disable: true },
-  collections: [Users, Media],
+  collections: [Users, Applications, Memberships, Invoices, Media],
+  globals: [Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
