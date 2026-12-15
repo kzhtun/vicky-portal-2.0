@@ -1,102 +1,119 @@
 // Vicky Deng Portal — Payload admin theme.
-// Matches docs/DESIGN.md and docs/design/mockups: Inter, navy-indigo accent, light grey page with white
-// cards, large radius. Works in Light and Dark (users switch under Account → Admin theme).
+// Same look as the member app (docs/DESIGN.md + docs/design/references): Lato, indigo accent,
+// light = lavender-grey page + white cards on a very soft shadow + filled inputs without borders;
+// dark = blue-tinted near-black page + slightly lighter cards. Light / Dark / Auto under Account → Admin theme.
 // Only CSS variables and a few class overrides; Payload's own files are not changed.
 
 @layer payload {
   // ---------- shared (both themes) ----------
   :root {
-    --font-body: var(--vd-font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-body: var(--vd-font, 'Lato'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
+    // Same corners as the member app: inputs 8, buttons 10, cards 14
     --style-radius-s: 8px;
-    --style-radius-m: 12px;
-    --style-radius-l: 16px;
+    --style-radius-m: 10px;
+    --style-radius-l: 14px;
 
-    // Cool neutral greys (Payload maps these to its elevation scale in light and dark).
+    // Blue-tinted greys shared with the member app. Payload maps them to its elevation scale:
+    // light page/cards use the low end, dark uses the high end (900 page, 850 cards, 750 borders).
     --color-base-0: #ffffff;
-    --color-base-50: #f4f4f6;
-    --color-base-100: #e9e9ec;
-    --color-base-150: #dedee3;
-    --color-base-200: #d1d1d7;
-    --color-base-250: #c3c3cb;
-    --color-base-300: #b4b4bd;
-    --color-base-350: #a3a3ad;
-    --color-base-400: #8c8c96;
-    --color-base-450: #7a7a84;
-    --color-base-500: #6b6b74;
-    --color-base-550: #5e5e66;
-    --color-base-600: #515159;
-    --color-base-650: #45454c;
-    --color-base-700: #3a3a40;
-    --color-base-750: #303035;
-    --color-base-800: #28282c;
-    --color-base-850: #212125;
-    --color-base-900: #1a1a1d;
-    --color-base-950: #131315;
-    --color-base-1000: #0b0b0c;
+    --color-base-50: #f5f6fa;
+    --color-base-100: #eceef5;
+    --color-base-150: #e2e4ee;
+    --color-base-200: #d4d6e2;
+    --color-base-250: #c5c8d6;
+    --color-base-300: #b4b7c7;
+    --color-base-350: #a2a5b6;
+    --color-base-400: #8f92a3;
+    --color-base-450: #7d8091;
+    --color-base-500: #6c6f80;
+    --color-base-550: #5f6272;
+    --color-base-600: #525565;
+    --color-base-650: #464858;
+    --color-base-700: #3a3c4b;
+    --color-base-750: #2a2b36;
+    --color-base-800: #23242f;
+    --color-base-850: #1a1b24;
+    --color-base-900: #0f1016;
+    --color-base-950: #0a0b10;
+    --color-base-1000: #050507;
 
-    // Accent (light theme values; dark overrides below). Contrast ≥ 4.5:1 for text on accent.
-    --vd-accent: #3730a3;
-    --vd-accent-hover: #312e81;
+    // Accent (light values; dark overrides below). White on accent ≥ 4.5:1.
+    --vd-accent: #5856d6;
+    --vd-accent-hover: #4b49b8;
     --vd-accent-contrast: #ffffff;
-    --vd-accent-soft: #e0e7ff;
-    --vd-accent-soft-text: #3730a3;
-    --vd-link: #3730a3;
+    --vd-accent-soft: rgba(88, 86, 214, 0.12);
+    --vd-accent-soft-text: #4b49b8;
+    --vd-link: #4b49b8;
+
+    --vd-card-shadow: 0 1px 2px rgba(30, 32, 80, 0.04), 0 6px 20px rgba(30, 32, 80, 0.06);
+    --vd-field: #eef0f6;
 
     --accessibility-outline: 2px solid var(--vd-accent);
   }
 
   // ---------- light ----------
   html[data-theme='light'] {
-    --theme-bg: var(--color-base-50); // very light grey page
-    --theme-input-bg: var(--color-base-0); // white inputs
+    --theme-bg: var(--color-base-50); // lavender-grey page
+    --theme-input-bg: var(--vd-field); // filled inputs
     --theme-border-color: var(--color-base-150);
   }
 
   // ---------- dark ----------
   html[data-theme='dark'] {
-    // very dark grey page (not black), slightly lighter cards / inputs
-    --theme-elevation-0: var(--color-base-900);
-    --theme-elevation-50: var(--color-base-850);
-    --theme-input-bg: var(--color-base-850);
+    --theme-input-bg: var(--color-base-800);
     --theme-border-color: var(--color-base-750);
+    --vd-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04); // shadows don't show on dark: faint edge
+    --vd-field: var(--color-base-800);
 
-    --vd-accent: #4f46e5;
-    --vd-accent-hover: #6366f1;
+    --vd-accent: #5e5ce6;
+    --vd-accent-hover: #7d7aff;
     --vd-accent-contrast: #ffffff;
-    --vd-accent-soft: rgba(99, 102, 241, 0.2);
-    --vd-accent-soft-text: #c7d2fe;
-    --vd-link: #a5b4fc;
+    --vd-accent-soft: rgba(94, 92, 230, 0.22);
+    --vd-accent-soft-text: #a5a4ff;
+    --vd-link: #a5a4ff;
   }
 
-  // ---------- surfaces ----------
-  // White cards on the grey page (light); dark-grey cards in dark.
-  html[data-theme='light'] {
+  // ---------- surfaces: cards float on a soft shadow, no outlines ----------
+  .card,
+  .table table,
+  .collapsible,
+  .array-field__row,
+  .auth-fields {
+    background: var(--theme-elevation-0);
+    border: none;
+    border-radius: var(--style-radius-l);
+    box-shadow: var(--vd-card-shadow);
+  }
+
+  html[data-theme='dark'] {
     .card,
     .table table,
     .collapsible,
-    .array-field__row {
-      background: var(--color-base-0);
-    }
-
-    .nav {
-      background: var(--color-base-0);
+    .array-field__row,
+    .auth-fields {
+      background: var(--theme-elevation-50);
     }
   }
 
-  .card {
-    border-radius: var(--style-radius-l);
-    box-shadow: none;
+  .table table {
+    overflow: hidden;
   }
 
   .card:hover {
-    border-color: var(--vd-accent);
+    box-shadow:
+      var(--vd-card-shadow),
+      0 0 0 1px var(--vd-accent);
+  }
+
+  html[data-theme='light'] .nav {
+    background: var(--color-base-0);
   }
 
   // ---------- buttons ----------
   .btn {
     border-radius: var(--style-radius-m);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .btn--style-primary {
@@ -110,11 +127,19 @@
     --hover-color: var(--vd-accent);
   }
 
-  // ---------- inputs ----------
-  input,
+  // ---------- inputs: filled, no border (like the member app) ----------
+  input:not([type='checkbox']):not([type='radio']),
   textarea,
   .react-select .rs__control {
+    background-color: var(--vd-field) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
     border-radius: var(--style-radius-s) !important;
+  }
+
+  // react-select's hidden typing box sits over the selected value: keep it transparent
+  .react-select .rs__control input {
+    background-color: transparent !important;
   }
 
   input:focus,
@@ -162,8 +187,9 @@
   // ---------- login / first user / forgot password: form as a card ----------
   .template-minimal form.form {
     background: var(--theme-elevation-0);
-    border: 1px solid var(--theme-border-color);
+    border: none;
     border-radius: var(--style-radius-l);
+    box-shadow: var(--vd-card-shadow);
     padding: 32px;
   }
 
@@ -194,7 +220,7 @@
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: var(--vd-accent);
+    background: linear-gradient(135deg, color-mix(in oklab, var(--vd-accent) 78%, black), var(--vd-accent));
     color: var(--vd-accent-contrast);
     font-family: var(--font-body);
     font-weight: 700;
@@ -206,7 +232,7 @@
   .vd-mark--lg {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 18px;
   }
 

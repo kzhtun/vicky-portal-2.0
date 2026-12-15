@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Dev only: lets a phone on the LAN load the dev server (http://192.168.18.224:9000).
+  allowedDevOrigins: ['192.168.18.224'],
   images: {
     localPatterns: [
       {

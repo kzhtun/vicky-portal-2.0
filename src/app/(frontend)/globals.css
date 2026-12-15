@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Vicky Deng Portal — member + public app theme (shadcn base-nova tokens).
+ * Source of truth: docs/DESIGN.md + docs/design/mockups/.
+ * Look (docs/design/references): light = lavender-grey page + white cards on a very soft shadow, filled inputs,
+ * no borders; dark = blue-tinted near-black + slightly lighter cards. One accent (soft gradient on hero cards),
+ * tinted icon tiles, progress rings, pill chips. Thin big numbers, small uppercase labels.
+ * Accent (primary) switchable via <html data-accent="indigo|emerald|gold|burgundy">.
+ * All text colours ≥ 4.5:1 on their background.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-border: var(--card-border);
+  --color-field: var(--field);
+  --shadow-card: var(--card-shadow);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Soft tint of the accent: active chips, "New" / "Registered" badges, selected cards */
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+
+  /* Status badges (DESIGN.md): success = Included / Closed won, warning = In progress / VIP / renewal,
+     danger = Closed lost, neutral = Contacted */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* --radius 10px → buttons/inputs (lg) 10px, cards (xl) 14px — reference apps; not too round */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ---------- Light (iOS-style system colours) ---------- */
+:root {
+  --radius: 0.625rem;
+
+  --background: #f5f6fa; /* very light lavender-grey page (references 06–09) */
+  --foreground: #1c1c1e;
+  --card: #ffffff; /* white cards floating on a very soft shadow */
+  --card-foreground: #1c1c1e;
+  --card-border: transparent;
+  --card-shadow: 0 1px 2px rgb(30 32 80 / 0.04), 0 6px 20px rgb(30 32 80 / 0.06);
+  --field: #eef0f6; /* filled inputs, no border */
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
+  --secondary: #ffffff;
+  --secondary-foreground: #1c1c1e;
+  --muted: #eceef5; /* segmented control track */
+  --muted-foreground: #6c6c70; /* secondary label */
+  --accent: #eef0f6;
+  --accent-foreground: #1c1c1e;
+  --destructive: #c4001a;
+  --border: #e7e8f0; /* hairline separators */
+  --input: #d1d1d6;
+
+  --success: #1e7b34;
+  --success-foreground: #ffffff;
+  --success-soft: rgb(52 199 89 / 0.14);
+  --success-soft-foreground: #1e7b34;
+  --warning-soft: rgb(255 149 0 / 0.14);
+  --warning-soft-foreground: #a84b00;
+  --danger-soft: rgb(255 59 48 / 0.12);
+  --danger-soft-foreground: #c4001a;
+  --neutral-soft: rgb(120 120 128 / 0.12);
+
+  --chart-1: #5856d6;
+  --chart-2: #007aff;
+  --chart-3: #ff9500;
+  --chart-4: #af52de;
+  --chart-5: #34c759;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1c1e;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #ececf1;
+  --sidebar-accent-foreground: #1c1c1e;
+  --sidebar-border: #e5e5ea;
+  --sidebar-ring: var(--ring);
+}
+
+/* ---------- Dark (iOS dark greys, not pure black) ---------- */
+.dark {
+  --background: #0f1016; /* near-black with a slight blue tint */
+  --foreground: #f2f2f7;
+  --card: #1a1b24;
+  --card-foreground: #f2f2f7;
+  --card-border: transparent;
+  --card-shadow: 0 0 0 1px rgb(255 255 255 / 0.04); /* shadows don't show on dark: faint edge instead */
+  --field: #23242f;
+  --popover: #23242f;
+  --popover-foreground: #f2f2f7;
+  --secondary: #1a1b24;
+  --secondary-foreground: #f2f2f7;
+  --muted: #23242f;
+  --muted-foreground: #98989f;
+  --accent: #23242f;
+  --accent-foreground: #f2f2f7;
+  --destructive: #ff6961;
+  --border: #2a2b36;
+  --input: #3a3b48;
+
+  --success: #1e7b34;
+  --success-foreground: #ffffff;
+  --success-soft: rgb(48 209 88 / 0.18);
+  --success-soft-foreground: #30d158;
+  --warning-soft: rgb(255 159 10 / 0.18);
+  --warning-soft-foreground: #ff9f0a;
+  --danger-soft: rgb(255 69 58 / 0.18);
+  --danger-soft-foreground: #ff6961;
+  --neutral-soft: rgb(120 120 128 / 0.24);
+
+  --sidebar: #1a1b24;
+  --sidebar-foreground: #f2f2f7;
+  --sidebar-accent: #2c2c2e;
+  --sidebar-accent-foreground: #f2f2f7;
+  --sidebar-border: #38383a;
+}
+
+/* ---------- Accents (primary). Apple-style tints; white on primary ≥ 4.5:1 ---------- */
+:root,
+[data-accent="indigo"] {
+  --primary: #5856d6;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgb(88 86 214 / 0.12);
+  --primary-soft-foreground: #4b49b8;
+  --ring: #5856d6;
+}
+.dark,
+.dark[data-accent="indigo"] {
+  --primary: #5e5ce6;
+  --primary-soft: rgb(94 92 230 / 0.22);
+  --primary-soft-foreground: #a5a4ff;
+  --ring: #7d7aff;
+}
+
+[data-accent="emerald"] {
+  --primary: #1e7b34;
+  --primary-soft: rgb(52 199 89 / 0.14);
+  --primary-soft-foreground: #1e7b34;
+  --ring: #34c759;
+}
+.dark[data-accent="emerald"] {
+  --primary: #1e7b34;
+  --primary-soft: rgb(48 209 88 / 0.18);
+  --primary-soft-foreground: #30d158;
+  --ring: #30d158;
+}
+
+[data-accent="gold"] {
+  --primary: #8f6400;
+  --primary-soft: rgb(255 204 0 / 0.18);
+  --primary-soft-foreground: #7a5500;
+  --ring: #ffcc00;
+}
+.dark[data-accent="gold"] {
+  --primary: #8f6400;
+  --primary-soft: rgb(255 214 10 / 0.18);
+  --primary-soft-foreground: #ffd60a;
+  --ring: #ffd60a;
+}
+
+[data-accent="burgundy"] {
+  --primary: #a3214a;
+  --primary-soft: rgb(255 45 85 / 0.12);
+  --primary-soft-foreground: #a3214a;
+  --ring: #ff2d55;
+}
+.dark[data-accent="burgundy"] {
+  --primary: #a3214a;
+  --primary-soft: rgb(255 55 95 / 0.18);
+  --primary-soft-foreground: #ff7a95;
+  --ring: #ff375f;
+}
+
+/* Small uppercase label: "WEEKLY GOAL", "VIP MEMBER", "STRENGTH" */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Big thin number / headline: "1,240", "2 / 3", hero text */
+@utility display-number {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Hero card: accent with a gentle diagonal gradient (references 08, 09) */
+@utility hero-gradient {
+  /* deeper → accent, so white text stays ≥ 4.5:1 across the whole card for every accent */
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--primary) 78%, black) 0%, var(--primary) 100%);
+  color: var(--primary-foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

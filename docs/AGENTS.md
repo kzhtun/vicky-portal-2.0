@@ -18,7 +18,7 @@ Visitors apply → admin approves → member pays (QR or invoice) → Finance co
 - PostgreSQL via `@payloadcms/db-postgres` (Docker locally, Neon in production)
 - Files: `@payloadcms/storage-s3` → RustFS locally, Cloudflare R2 in production
 - Email: `@payloadcms/email-nodemailer` → Mailpit locally, Resend SMTP in production
-- Member/public UI: Tailwind + shadcn/ui (`base-nova`), Inter font, mobile-first
+- Member/public UI: Tailwind + shadcn/ui (`base-nova`), Lato font, mobile-first
 - Admin/finance UI: Payload admin at `/admin` (customise with Payload components, not shadcn pages)
 - Tests: Vitest — unit `src/**/*.test.ts`, DB integration `tests/int/*.int.spec.ts`, e2e Playwright `tests/e2e`
 - NOT used: Better Auth, hand-written Drizzle schemas, Supabase, React Native, card gateways, crypto
@@ -55,7 +55,7 @@ add a `docs/DECISIONS.md` row for any choice you made, then summarise what chang
 ## Commands
 ```bash
 docker compose up -d        # Postgres (+ RustFS, Mailpit once added)
-npm run dev                 # http://localhost:3000  · admin at /admin
+npm run dev                 # http://localhost:9000  · admin at /admin
 npm run typecheck
 npm run test
 npm run lint

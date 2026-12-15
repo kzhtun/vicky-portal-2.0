@@ -33,9 +33,9 @@ Payload still uses Drizzle internally — we never edit that layer.
 ## Environments
 | | Local | Production |
 |---|---|---|
-| App | `npm run dev` (localhost:3000) | Vercel (or Node server) |
+| App | `npm run dev` (localhost:9000) | Vercel (or Node server) |
 | Postgres | Docker `postgres:17` :5432 | Neon / managed Postgres, Singapore |
-| Files | Docker RustFS :9000 (console :9001) — add when Slice 4 needs uploads | Cloudflare R2 |
+| Files | Docker RustFS :9100 (console :9101 — app uses :9000) — add when Slice 4 needs uploads | Cloudflare R2 |
 | Email | Docker Mailpit, inbox :8025 — add when first email is sent | Resend (SMTP) |
 | Cron | call `/api/cron/*` manually | Vercel Cron |
 | DB schema | Payload dev `push` (auto-sync) | `payload migrate` (migrations committed in `src/migrations`) |
