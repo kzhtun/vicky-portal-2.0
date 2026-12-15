@@ -17,7 +17,22 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    // Branding + theme (styles in src/app/(payload)/custom.scss). Light / Dark / System is Payload's
+    // built-in setting (theme: 'all'), chosen per user under Account → Admin theme.
+    theme: 'all',
+    meta: {
+      titleSuffix: ' · Vicky Deng Portal',
+      description: 'Vicky Deng Portal — admin and finance backoffice',
+    },
+    components: {
+      graphics: {
+        Logo: '/admin/components/Logo#Logo',
+        Icon: '/admin/components/Icon#Icon',
+      },
+      providers: ['/admin/components/FontProvider#FontProvider'],
+    },
   },
+  graphQL: { disable: true },
   collections: [Users, Media],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

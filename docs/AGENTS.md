@@ -20,7 +20,7 @@ Visitors apply → admin approves → member pays (QR or invoice) → Finance co
 - Email: `@payloadcms/email-nodemailer` → Mailpit locally, Resend SMTP in production
 - Member/public UI: Tailwind + shadcn/ui (`base-nova`), Inter font, mobile-first
 - Admin/finance UI: Payload admin at `/admin` (customise with Payload components, not shadcn pages)
-- Tests: Vitest 5, `src/**/*.test.ts`
+- Tests: Vitest — unit `src/**/*.test.ts`, DB integration `tests/int/*.int.spec.ts`, e2e Playwright `tests/e2e`
 - NOT used: Better Auth, hand-written Drizzle schemas, Supabase, React Native, card gateways, crypto
 
 ## How we build

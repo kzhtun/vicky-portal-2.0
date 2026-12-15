@@ -123,6 +123,12 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  fullName?: string | null;
+  phone?: string | null;
+  company?: string | null;
+  industry?: string | null;
+  avatar?: (number | null) | Media;
+  role: 'member' | 'admin' | 'finance';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -241,6 +247,12 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  fullName?: T;
+  phone?: T;
+  company?: T;
+  industry?: T;
+  avatar?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

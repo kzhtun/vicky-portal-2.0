@@ -4,6 +4,8 @@ import config from '../../src/payload.config.js'
 export const testUser = {
   email: 'dev@payloadcms.com',
   password: 'test',
+  // e2e tests log in to /admin, which only admin/finance may open
+  role: 'admin' as const,
 }
 
 /**
