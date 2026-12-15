@@ -9,6 +9,8 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // Dev only: lets a phone on the LAN load the dev server (http://192.168.18.224:9000).
   allowedDevOrigins: ['192.168.18.224'],
+  // The dev "N" button covers the member bottom tab bar; errors still open the dev overlay.
+  devIndicators: false,
   images: {
     localPatterns: [
       {

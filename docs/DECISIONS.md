@@ -89,4 +89,7 @@
 | 2026-12-15 | Placeholder `/home` with a plain Log out button (Server Action calling Payload `logout()`) so each sample user can be tested; the avatar menu + bottom tab bar come with the member shell | Testing needs a way to switch users before the shell exists |
 | 2026-12-15 | `next.config` `allowedDevOrigins: ['192.168.18.224']` (dev only) | Test the member app on a phone on the same Wi-Fi |
 | 2026-12-15 | Dev server pinned to port **9000** (`next dev -p 9000`; Playwright, e2e tests, docs updated). Planned local RustFS moves to :9100 (console :9101) | Kevin's other project uses :3000, so Next silently fell back to :3001; a fixed port keeps URLs stable |
+| 2026-12-15 | Member shell: floating bottom tab bar (reference 01) in the order of mockup 03 (Home · Courses · Shop · Referrals · Account); avatar menu lives in each page's `PageHeader`, not a fixed top bar; tabs for later slices show a "Coming soon" card | Matches mockups + references; no empty top bar |
+| 2026-12-15 | Every `(member)` page calls `requireActiveMember()` itself, as well as the `(member)` layout | Next.js does not re-render a shared layout on client-side navigation, so a layout-only check is not enough |
+| 2026-12-15 | `next.config` `devIndicators: false` | The dev "N" button covered the Account tab; runtime errors still open the dev overlay |
 <!-- Agents: append new rows above this line -->
